@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Просмотры — Магазин в плюсе</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#1d2430;--muted:#5f6a7a;--line:#e1e5eb;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--header:#1d2430}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a212b;--ink:#e8ecf1;--muted:#9aa5b4;--line:#2c3541;--acc:#2f6fe0;--ok:#3fb950;--bad:#ff6b6b;--header:#252e3a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--header);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;position:sticky;top:0}
+header small{opacity:.7;margin-left:6px}
+main{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:15px;margin:0 0 8px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp div{background:var(--bg);border-radius:10px;padding:10px}
+.kp b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.kp span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500}
+input,button{font:16px inherit;min-height:44px;border-radius:10px}input{width:100%;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--acc);color:#fff;border:0;padding:0 18px;width:100%;margin-top:8px;font-weight:600}
+.err{color:var(--bad)}.mut{color:var(--muted);font-size:13px}a{color:var(--acc)}
+</style></head><body>
+<header><span>Просмотры<small>демо-отчёт</small></span><span>Магазин в плюсе</span></header>
+<main>
+<div class="card" id="login"><h2>PIN</h2><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"><button id="go">Показать</button><p class="err" id="err"></p></div>
+<div id="out" hidden></div>
+</main>
+<script>
+const SB='https://ratkwpjgznficclwkrwa.supabase.co/rest/v1/rpc/site_stats',KEY='sb_publishable_m6AZuxSzP1vTR26LmGhY3Q_xEs6zjLc';
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SRC={olx:'OLX',kaspi:'Kaspi',wa300:'WhatsApp группа ~300',wa40:'WhatsApp группа ~40',obuch:'Группа обучения'};
+async function load(pin){
+  const r=await fetch(SB,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin})});
+  const j=await r.json();if(!r.ok)throw new Error(j.message||'Ошибка');return j}
+function show(d){const t=d.total;
+ let h=`<div class="card"><h2>Всего</h2><div class="kp">
+ <div><b>${t.people}</b><span>человек открыли</span></div><div><b>${t.views}</b><span>открытий всего</span></div>
+ <div><b>${t.scroll90}</b><span>долистали до конца</span></div><div><b>${t.cta}</b><span>нажали кнопку</span></div>
+ <div><b>${t.leads}</b><span>оставили телефон</span></div><div><b>${t.scroll50}</b><span>долистали до середины</span></div></div></div>`;
+ h+=`<div class="card"><h2>По каналам</h2><table><tr><th>Канал</th><th>Людей</th><th>До конца</th><th>Кнопка</th><th>Заявки</th></tr>`+
+ d.bySrc.map(x=>`<tr><td>${esc(SRC[x.src]||x.src)}</td><td>${x.people}</td><td>${x.scroll90}</td><td>${x.cta}</td><td>${x.leads}</td></tr>`).join('')+`</table></div>`;
+ h+=`<div class="card"><h2>Заявки</h2>`+(d.leads.length?`<table><tr><th>Когда</th><th>Кто</th><th>Телефон</th></tr>`+d.leads.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.name)}<div class="mut">${esc(SRC[x.src]||x.src)}</div></td><td><a href="https://wa.me/${esc(String(x.phone).replace(/\D/g,''))}">${esc(x.phone)}</a></td></tr>`).join('')+`</table>`:`<p class="mut">Пока нет</p>`)+`</div>`;
+ h+=`<div class="card"><h2>По дням (14 дней)</h2><table><tr><th>День</th><th>Людей</th><th>Открытий</th></tr>`+d.byDay.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.people}</td><td>${x.views}</td></tr>`).join('')+`</table></div>`;
+ h+=`<div class="card"><h2>Последние 30 действий</h2><table>`+d.last.map(x=>`<tr><td>${esc(x.t)}<div class="mut">${esc(x.ua)}</div></td><td>${esc(SRC[x.src]||x.src)}</td><td>${esc(x.event)}</td></tr>`).join('')+`</table></div>`;
+ h+=`<button id="re">Обновить</button>`;
+ $('out').innerHTML=h;$('out').hidden=false;$('login').hidden=true;$('re').onclick=()=>run(sessionStorage.getItem('p'))}
+async function run(pin){$('err').textContent='';try{const d=await load(pin);try{sessionStorage.setItem('p',pin)}catch(e){}show(d)}catch(e){$('login').hidden=false;$('err').textContent=e.message}}
+$('go').onclick=()=>run($('pin').value.trim());$('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+try{const p=sessionStorage.getItem('p');if(p)run(p)}catch(e){}
+</script></body></html>

@@ -89,6 +89,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 .cta{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--co);color:#fff;border-radius:12px;padding:18px}
 .cta p{margin:0;flex:1 1 260px;font-size:15px}.btn{font:600 16px Inter,sans-serif;background:#fff;color:#1240e0;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}
 .btn:focus-visible{outline:3px solid #b8c8ff;outline-offset:2px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.lead{margin-top:12px;display:grid;gap:12px;border:1px solid var(--line);border-radius:12px;padding:16px;max-width:560px}
+.lead label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.lead input{font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.btn.sub2{background:var(--co);color:#fff;justify-self:start}
 </style>
 <section class="band"><div class="wrap">
 <h2>Можно ли верить цифрам в программе?</h2><p class="sub">Если остатки врут — врут и прибыль, и заказ поставщикам</p>
@@ -100,8 +105,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 <div class="pr"><b>Товары без себестоимости — прибыль считается неверно</b><span class="n">96 позиций</span></div>
 <div class="pr"><b>Остаток есть, продаж нет больше 6 месяцев</b><span><span class="n">340 позиций</span> · 1 040 000 ₸</span></div>
 </div></div>
-<div class="cta"><p><b>Ревизия за 1 ночь.</b> Своя команда и ТСД, сверка с UMAG, отчёт о расхождениях утром. После неё точность учёта — 95+.</p><button class="btn" id="rev">Заказать ревизию</button></div>
-<p id="revmsg" class="sub" style="margin-top:10px" hidden>В демо заявка не отправляется — здесь будет ваш WhatsApp.</p>
+<div class="cta" id="ctaBox"><p><b>Хотите такой отчёт по своему магазину?</b> Подключаем к вашему UMAG и строим отчёт на ваших цифрах. Ревизия за 1 ночь: своя команда и ТСД, утром отчёт о расхождениях.</p><button class="btn" id="rev">Хочу отчёт по своему магазину</button><a class="btn" id="waBtn" hidden target="_blank" rel="noopener">Написать в WhatsApp</a></div>
+<form id="leadForm" class="lead" hidden>
+<label>Как к вам обращаться, какой магазин<input id="lName" autocomplete="name" maxlength="80" placeholder="Асхат, магазин «Береке»"></label>
+<label>Телефон / WhatsApp<input id="lPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+7 700 000 00 00" required></label>
+<button class="btn sub2" type="submit" id="lSend">Отправить — перезвоним</button>
+<p id="lMsg" class="sub" style="margin:0" aria-live="polite"></p>
+</form>
 </div></section>
 
 <style>
@@ -156,6 +166,25 @@ document.getElementById('heat').innerHTML=h;
 
 document.getElementById('sup').innerHTML=[['Milk Project',31,26,'17%'],['Мегаполис-Казахстан',22,15,'14%'],['Apple City Corps',18,21,'25%'],['Мета-Астана',14,19,'29%'],['Прочие',15,19,'27%']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}%</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join('');
 
-document.getElementById('rev').addEventListener('click',()=>{document.getElementById('revmsg').hidden=false});
+/* ---------- счётчик и заявки (Supabase) ---------- */
+const WA='';   // номер WhatsApp только цифрами, например 77011234567; пусто — кнопки WhatsApp нет
+const SB='https://ratkwpjgznficclwkrwa.supabase.co/rest/v1/rpc/',KEY='sb_publishable_m6AZuxSzP1vTR26LmGhY3Q_xEs6zjLc';
+const PAGE='demo-otchet';
+const qs=new URLSearchParams(location.search),SRC=(qs.get('s')||'').slice(0,40);
+let VID;try{VID=localStorage.getItem('mvp_vid');if(!VID){VID=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('mvp_vid',VID)}}catch(e){VID='x'+Math.random().toString(36).slice(2)}
+const rpc=(fn,body)=>fetch(SB+fn,{method:'POST',keepalive:true,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const sent={};const hit=ev=>{if(sent[ev])return;sent[ev]=1;rpc('site_hit',{p_page:PAGE,p_src:SRC,p_vid:VID,p_event:ev,p_ref:document.referrer||null,p_ua:navigator.userAgent}).catch(()=>{})};
+hit('view');
+addEventListener('scroll',()=>{const p=(scrollY+innerHeight)/document.documentElement.scrollHeight;if(p>.5)hit('scroll50');if(p>.9)hit('scroll90')},{passive:true});
+
+if(WA){const b=document.getElementById('waBtn');b.hidden=false;b.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Здравствуйте! Посмотрел демо-отчёт «Магазин в плюсе». Хочу такой по своему магазину.');b.addEventListener('click',()=>hit('wa'))}
+const form=document.getElementById('leadForm');
+document.getElementById('rev').addEventListener('click',()=>{hit('cta');form.hidden=false;document.getElementById('lName').focus()});
+form.addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lMsg'),b=document.getElementById('lSend');
+const phone=document.getElementById('lPhone').value.trim();if(phone.replace(/\D/g,'').length<10){m.textContent='Проверьте номер телефона';return}
+b.disabled=true;m.textContent='Отправляем…';
+try{const r=await rpc('site_lead_add',{p_page:PAGE,p_src:SRC,p_vid:VID,p_name:document.getElementById('lName').value.trim(),p_phone:phone,p_note:null});const ok=r.ok&&(await r.json())===true;
+if(ok){form.innerHTML='<p style="margin:0"><b>Спасибо!</b> Перезвоним сегодня-завтра и покажем, как это выглядит на цифрах вашего магазина.</p>'}else{m.textContent='Не получилось отправить. Попробуйте ещё раз.';b.disabled=false}}
+catch(_){m.textContent='Нет связи. Попробуйте ещё раз.';b.disabled=false}});
 }</script>
 </body></html>
