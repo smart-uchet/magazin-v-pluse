@@ -142,9 +142,9 @@ const ro1=new ResizeObserver(draw);ro1.observe(s1);
 
 const rows=(el,a,max)=>document.getElementById(el).innerHTML=a.map(([l,v,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div><span class="n">${t||fmt(v)+' ₸'}</span></div>`).join('');
 rows('frz',[['30–60 дней',720000],['60–90 дней',540000],['больше 90',700000]],720000);
-rows('oos',[['Хлеб «Дарын»',96000,'9 дней'],['Молоко 2,5%',88000,'6 дней'],['Яйцо С1',71000,'4 дня']],96000);
-rows('neg',[['Сахар 1 кг',42000,'−3%'],['Масло подсолн.',37000,'+1%'],['Кола 1,5 л',21000,'+2%']],42000);
-document.getElementById('cash').innerHTML=[['Кассир А',3,4,'8 400 ₸'],['Кассир Б',2,6,'5 100 ₸'],['Кассир В',11,29,'41 700 ₸',1],['Кассир Г',4,7,'9 800 ₸']].map(r=>`<tr${r[4]?' class="flag"':''}><td>${r[0]}${r[4]?' ⚑':''}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+rows('oos',[['Хлеб «Халық нан»',96000,'9 дней'],['Молоко Родина 2,5%',88000,'6 дней'],['Яйцо С1',71000,'4 дня']],96000);
+rows('neg',[['Молоко Зенченко 3,2%',42000,'+2%'],['Сахар 1 кг',37000,'−3%'],['Coca-Cola 1 л',21000,'+1%']],42000);
+document.getElementById('cash').innerHTML=[['Айгерим',3,4,'8 400 ₸'],['Асель',2,6,'5 100 ₸'],['Гульназ',11,29,'41 700 ₸',1],['Мадина',4,7,'9 800 ₸']].map(r=>`<tr${r[4]?' class="flag"':''}><td>${r[0]}${r[4]?' ⚑':''}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 
 const cats=[['Молочка',720],['Сигареты',610],['Напитки',540],['Мясо, колбасы',480],['Хлеб',390],['Бакалея',350],['Сладости',310],['Бытовая химия',170]];
 document.getElementById('cat').innerHTML=cats.map(([l,v])=>`<div class="cr"><span>${l}</span><div class="cbar"><i style="width:${v/7.2}%"></i></div><span class="n">${fmt(v)}</span></div>`).join('');
@@ -154,7 +154,7 @@ for(let c=8;c<24;c++)h+=`<span style="text-align:center">${c%4===0?c:''}</span>`
 dn.forEach((d,di)=>{h+=`<span>${d}</span>`;for(let c=8;c<24;c++){let v=.15+.35*Math.exp(-((c-13)**2)/6)+.75*Math.exp(-((c-19)**2)/5);if(di>=4)v*=di===6?1:1.25;if(c<10)v*=.6;v=Math.min(1,v);h+=`<i style="opacity:${v.toFixed(2)}" title="${d} ${c}:00"></i>`}});
 document.getElementById('heat').innerHTML=h;
 
-document.getElementById('sup').innerHTML=[['Молочный завод',31,26,'17%'],['Табачный дистрибьютор',22,15,'14%'],['Напитки опт',18,21,'25%'],['Мясной цех',14,19,'29%'],['Прочие',15,19,'27%']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}%</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join('');
+document.getElementById('sup').innerHTML=[['Milk Project',31,26,'17%'],['Мегаполис-Казахстан',22,15,'14%'],['Apple City Corps',18,21,'25%'],['Мета-Астана',14,19,'29%'],['Прочие',15,19,'27%']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}%</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join('');
 
 document.getElementById('rev').addEventListener('click',()=>{document.getElementById('revmsg').hidden=false});
 }</script>
