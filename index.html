@@ -167,7 +167,7 @@ document.getElementById('heat').innerHTML=h;
 document.getElementById('sup').innerHTML=[['Milk Project',31,26,'17%'],['Мегаполис-Казахстан',22,15,'14%'],['Apple City Corps',18,21,'25%'],['Мета-Астана',14,19,'29%'],['Прочие',15,19,'27%']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}%</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join('');
 
 /* ---------- счётчик и заявки (Supabase) ---------- */
-const WA='';   // номер WhatsApp только цифрами, например 77011234567; пусто — кнопки WhatsApp нет
+const WA='77068060000';   // номер WhatsApp только цифрами, например 77011234567; пусто — кнопки WhatsApp нет
 const SB='https://ratkwpjgznficclwkrwa.supabase.co/rest/v1/rpc/',KEY='sb_publishable_m6AZuxSzP1vTR26LmGhY3Q_xEs6zjLc';
 const PAGE='demo-otchet';
 const qs=new URLSearchParams(location.search),SRC=(qs.get('s')||'').slice(0,40);
