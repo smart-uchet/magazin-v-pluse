@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Магазин в плюсе — демо-отчёт</title>
+<meta name="claude:search" content="Демо-панель отчёта для владельца продуктового магазина на демо-данных. Показывает выручку, прибыль, замороженный товар, потери, точность учёта и что продаётся. Похоже на аналитический дашборд для розничного магазина.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, прямой — владелец за 2 минуты видит деньги
+   IDEA: инженерный паспорт магазина — плотные точные панели
+   PICTURE: столбики выручки по дням + шкала «точность учёта»
+   COLOUR/TYPE: кобальт, белый, чёрный, бледно-голубой; красный только для потерь; Space Grotesk + Inter
+   LAYOUT: полоса-заголовок, сетка панелей, на телефоне — одна колонка */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#eef1f8);--mut:light-dark(#5b6272,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d9def0,#26304d);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--red:light-dark(#d1242f,#ff6b72);--ok:light-dark(#127a4a,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Space Grotesk",Inter,sans-serif}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--co);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline}
+.brand{font:600 15px "Space Grotesk",sans-serif;opacity:.9}.top .meta{font-size:14px;opacity:.85}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:18px 0 0;text-wrap:balance;flex-basis:100%;max-width:920px}
+.demo{display:inline-block;margin-top:14px;font-size:13px;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:6px}
+</style>
+<header class="band top"><div class="wrap">
+<span class="brand">Магазин в плюсе · отчёт для владельца</span>
+<span class="meta">Магазин «Береке» · ноябрь 2026 · данные из UMAG</span>
+<h1>Магазин заработал 3,9 млн ₸, но ещё 2,6 млн ₸ лежат замороженными или утекают</h1>
+<span class="demo">Демо: цифры условные, магазин вымышленный</span>
+</div></header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.k{background:var(--bg);padding:16px}.k .l{font-size:13px;color:var(--mut)}.k .n{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.1;margin:4px 0}
+.k .d{font-size:13px}.up{color:var(--ok)}.dn{color:var(--red)}
+.chart{margin-top:22px;background:var(--zone);border-radius:12px;padding:16px}
+.chart .h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:14px;color:var(--mut)}
+</style>
+<section class="band"><div class="wrap">
+<h2>Пульс магазина</h2><p class="sub">Главное за месяц и сравнение с октябрём</p>
+<div class="kpis">
+<div class="k"><div class="l">Выручка</div><div class="n">18,4 млн ₸</div><div class="d up">▲ 6% к октябрю</div></div>
+<div class="k"><div class="l">Валовая прибыль</div><div class="n">3,9 млн ₸</div><div class="d up">▲ 2% к октябрю</div></div>
+<div class="k"><div class="l">Маржа</div><div class="n">21,2%</div><div class="d dn">▼ 0,8 п.п. — закуп дорожает</div></div>
+<div class="k"><div class="l">Чеков · средний чек</div><div class="n">9 840 · 1 870 ₸</div><div class="d up">▲ чек +4%</div></div>
+<div class="k"><div class="l">Товар на складе (по закупу)</div><div class="n">11,2 млн ₸</div><div class="d">распродаётся за 23 дня</div></div>
+</div>
+<div class="chart"><div class="h"><b style="color:var(--ink)">Выручка по дням, ноябрь</b><span>выходные — темнее</span></div>
+<div class="fig" id="f1"><svg id="s1"></svg></div></div>
+</div></section>
+
+<style>
+.zone{background:var(--zone)}
+.loss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card .n.big{font-size:30px;font-weight:700;color:var(--red);display:block;margin:2px 0 6px}
+.card h3{font-size:16px;margin:0}.card p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.row{display:grid;grid-template-columns:7.5em 1fr auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:10px;background:var(--zone);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.flag{color:var(--red);font-weight:600}
+</style>
+<section class="band zone"><div class="wrap">
+<h2>Где теряются деньги — 2,6 млн ₸</h2><p class="sub">Каждая строка — деньги, которые можно вернуть</p>
+<div class="loss">
+<div class="card"><h3>Замороженный товар</h3><span class="n big">1 960 000 ₸</span><p>Лежит на складе и не продаётся</p><div id="frz"></div></div>
+<div class="card"><h3>Упущенные продажи</h3><span class="n big">412 000 ₸</span><p>Ходовой товар стоял на нуле — покупатель ушёл</p><div id="oos"></div></div>
+<div class="card"><h3>Продажа в минус</h3><span class="n big">138 000 ₸</span><p>14 позиций продаются дешевле закупа или с наценкой ниже 5%</p><div id="neg"></div></div>
+<div class="card"><h3>Подозрительное на кассе</h3><span class="n big">86 000 ₸</span><p>Возвраты, удаления из чека и скидки по кассирам</p>
+<div class="scroll"><table><thead><tr><th>Кассир</th><th>Возвраты</th><th>Удаления</th><th>Скидки</th></tr></thead><tbody id="cash"></tbody></table></div></div>
+</div>
+</div></section>
+
+<style>
+.acc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:700px){.acc{grid-template-columns:1fr}}
+.gauge{position:relative;aspect-ratio:2/1.15}.gauge svg{width:100%;height:100%}
+.gv{position:absolute;left:0;right:0;bottom:4%;text-align:center}.gv .n{font-size:52px;font-weight:700;line-height:1;color:var(--red)}.gv span{display:block;font-size:14px;color:var(--mut)}
+.prob{display:grid;gap:10px}.pr{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-size:15px;flex-wrap:wrap}
+.pr b{font-weight:600}.pr .n{color:var(--red);font-weight:600}
+.cta{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--co);color:#fff;border-radius:12px;padding:18px}
+.cta p{margin:0;flex:1 1 260px;font-size:15px}.btn{font:600 16px Inter,sans-serif;background:#fff;color:#1240e0;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:3px solid #b8c8ff;outline-offset:2px}
+</style>
+<section class="band"><div class="wrap">
+<h2>Можно ли верить цифрам в программе?</h2><p class="sub">Если остатки врут — врут и прибыль, и заказ поставщикам</p>
+<div class="acc">
+<div class="gauge"><svg viewBox="0 0 200 115" aria-hidden="true"><path d="M15 105a85 85 0 0 1 170 0" fill="none" stroke="var(--zone)" stroke-width="18" stroke-linecap="round"/><path id="garc" d="M15 105a85 85 0 0 1 170 0" fill="none" stroke="var(--red)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="62 100"/></svg>
+<div class="gv"><div class="n">62</div><span>точность учёта из 100</span></div></div>
+<div class="prob">
+<div class="pr"><b>Отрицательные остатки</b><span><span class="n">214 позиций</span> · −1 280 000 ₸</span></div>
+<div class="pr"><b>Товары без себестоимости — прибыль считается неверно</b><span class="n">96 позиций</span></div>
+<div class="pr"><b>Остаток есть, продаж нет больше 6 месяцев</b><span><span class="n">340 позиций</span> · 1 040 000 ₸</span></div>
+</div></div>
+<div class="cta"><p><b>Ревизия за 1 ночь.</b> Своя команда и ТСД, сверка с UMAG, отчёт о расхождениях утром. После неё точность учёта — 95+.</p><button class="btn" id="rev">Заказать ревизию</button></div>
+<p id="revmsg" class="sub" style="margin-top:10px" hidden>В демо заявка не отправляется — здесь будет ваш WhatsApp.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.abc{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:10px 0 6px;font:600 13px Inter,sans-serif;color:#fff}
+.abc div{display:flex;align-items:center;justify-content:center;padding:0 6px;text-align:center}
+.cr{display:grid;grid-template-columns:8.5em 1fr 5.5em;gap:10px;align-items:center;font-size:14px;margin:7px 0}.cr .n{text-align:right}
+.cbar{height:12px;background:var(--zone);border-radius:6px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--co2)}
+.heat{display:grid;grid-template-columns:2.2em repeat(16,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mut)}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--co2)}
+</style>
+<section class="band zone"><div class="wrap">
+<h2>Что приносит деньги</h2><p class="sub">Прибыль, а не выручка: что держать всегда в наличии</p>
+<div class="two">
+<div class="card"><h3>ABC: 18% товаров дают 80% прибыли</h3>
+<div class="abc"><div style="flex:18;background:#1240e0">A · 412</div><div style="flex:27;background:#5a7cf0">B · 618</div><div style="flex:55;background:#9aa3b8">C · 1 260</div></div>
+<p>Группа A — никогда не должна быть на нуле. Группа C — кандидаты на вывод.</p>
+<h3 style="margin-top:14px">Прибыль по категориям, тыс. ₸</h3><div id="cat"></div></div>
+<div class="card"><h3>Когда идут покупатели</h3><p>Чеки по часам и дням — для графика смен</p>
+<div class="heat" id="heat"></div>
+<p style="margin-top:10px">Пик: пятница и суббота 18:00–21:00. Утро до 10:00 — 6% чеков.</p>
+<h3 style="margin-top:14px">Поставщики: доля закупа и прибыли</h3><div class="scroll"><table><thead><tr><th>Поставщик</th><th>Закуп</th><th>Прибыль</th><th>Маржа</th></tr></thead><tbody id="sup"></tbody></table></div></div>
+</div>
+<details style="margin-top:22px;font-size:14px;color:var(--mut)"><summary style="cursor:pointer;min-height:44px">Откуда данные</summary><p>В рабочей версии отчёт строится автоматически из UMAG: продажи, остатки, приёмки, себестоимость и кассовые операции. Здесь — условный пример на вымышленном магазине.</p></details>
+</div></section>
+
+<script>{
+const fmt=n=>n.toLocaleString('ru-RU').replace(/,/g,' ');
+// daily revenue
+const days=[];let s=0;for(let d=1;d<=30;d++){const wd=(d+5)%7;const we=wd>=5;const v=520000+(we?190000:0)+((d*37)%11)*9000+(d>25?40000:0);days.push({d,v,we});s+=v}
+const k=18400000/s;days.forEach(x=>x.v=Math.round(x.v*k));
+const s1=document.getElementById('s1');
+const draw=()=>{const W=s1.clientWidth,H=s1.clientHeight,pl=W<520?6:44,pb=22,max=900000;const bw=(W-pl)/30;
+let g='';[300000,600000,900000].forEach(t=>{const y=H-pb-(H-pb-8)*t/max;g+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;if(W>=520)g+=`<text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${t/1000}к</text>`});
+days.forEach((x,i)=>{const h=(H-pb-8)*x.v/max;g+=`<rect x="${pl+i*bw+bw*.15}" y="${H-pb-h}" width="${bw*.7}" height="${h}" rx="2" fill="${x.we?'#1240e0':'#7d9bff'}"><title>${x.d} ноября: ${fmt(x.v)} ₸</title></rect>`;if(x.d%(W<520?7:5)===1)g+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${x.d}</text>`});
+s1.innerHTML=g};
+const ro1=new ResizeObserver(draw);ro1.observe(s1);
+
+const rows=(el,a,max)=>document.getElementById(el).innerHTML=a.map(([l,v,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div><span class="n">${t||fmt(v)+' ₸'}</span></div>`).join('');
+rows('frz',[['30–60 дней',720000],['60–90 дней',540000],['больше 90',700000]],720000);
+rows('oos',[['Хлеб «Дарын»',96000,'9 дней'],['Молоко 2,5%',88000,'6 дней'],['Яйцо С1',71000,'4 дня']],96000);
+rows('neg',[['Сахар 1 кг',42000,'−3%'],['Масло подсолн.',37000,'+1%'],['Кола 1,5 л',21000,'+2%']],42000);
+document.getElementById('cash').innerHTML=[['Кассир А',3,4,'8 400 ₸'],['Кассир Б',2,6,'5 100 ₸'],['Кассир В',11,29,'41 700 ₸',1],['Кассир Г',4,7,'9 800 ₸']].map(r=>`<tr${r[4]?' class="flag"':''}><td>${r[0]}${r[4]?' ⚑':''}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+
+const cats=[['Молочка',720],['Сигареты',610],['Напитки',540],['Мясо, колбасы',480],['Хлеб',390],['Бакалея',350],['Сладости',310],['Бытовая химия',170]];
+document.getElementById('cat').innerHTML=cats.map(([l,v])=>`<div class="cr"><span>${l}</span><div class="cbar"><i style="width:${v/7.2}%"></i></div><span class="n">${fmt(v)}</span></div>`).join('');
+
+const dn=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let h='<span></span>';
+for(let c=8;c<24;c++)h+=`<span style="text-align:center">${c%4===0?c:''}</span>`;
+dn.forEach((d,di)=>{h+=`<span>${d}</span>`;for(let c=8;c<24;c++){let v=.15+.35*Math.exp(-((c-13)**2)/6)+.75*Math.exp(-((c-19)**2)/5);if(di>=4)v*=di===6?1:1.25;if(c<10)v*=.6;v=Math.min(1,v);h+=`<i style="opacity:${v.toFixed(2)}" title="${d} ${c}:00"></i>`}});
+document.getElementById('heat').innerHTML=h;
+
+document.getElementById('sup').innerHTML=[['Молочный завод',31,26,'17%'],['Табачный дистрибьютор',22,15,'14%'],['Напитки опт',18,21,'25%'],['Мясной цех',14,19,'29%'],['Прочие',15,19,'27%']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}%</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join('');
+
+document.getElementById('rev').addEventListener('click',()=>{document.getElementById('revmsg').hidden=false});
+}</script>
+</body></html>
